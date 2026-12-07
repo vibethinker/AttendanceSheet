@@ -99,7 +99,7 @@ const TRANSLATIONS = {
     ph_name: "e.g. صفوان سي كي",
     ph_company: "e.g. تكنولوجيا الرؤية ش م م",
     ph_position: "e.g. مبرمج",
-    ph_project: "e.g. مبرمج",
+    ph_project: "e.g. مشروع الانتخابات",
     ph_filename: "Optional English/short name for downloaded PDF filename",
     bulk_format_title: "Excel / CSV Format:",
     bulk_format_cols: "Name | Company | Position | Project Name | Filename (optional)",
@@ -108,7 +108,7 @@ const TRANSLATIONS = {
     btn_load_bulk_sample: "Load Sample Rows",
     lbl_bulk_paste: "Paste directly from Excel (Ctrl+C → Ctrl+V) or CSV",
     ph_bulk_paste:
-      "Paste cells copied from Excel (tab-separated) or CSV lines here...\nصفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمبرمج\tSafvan",
+      "Paste cells copied from Excel (tab-separated) or CSV lines here...\nصفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمشروع الانتخابات\tSafvan",
     bulk_paste_hint:
       "Pasting automatically loads rows into the table below. Header row is skipped if present.",
     btn_add_row: "+ Add Row",
@@ -188,7 +188,7 @@ const TRANSLATIONS = {
     ph_name: "مثال: صفوان سي كي",
     ph_company: "مثال: تكنولوجيا الرؤية ش م م",
     ph_position: "مثال: مبرمج",
-    ph_project: "مثال: مبرمج",
+    ph_project: "مثال: مشروع الانتخابات",
     ph_filename: "اسم إنجليزي مختصر لملف التحميل (اختياري)",
     bulk_format_title: "تنسيق الإكسل / CSV:",
     bulk_format_cols: "الاسم | الشركة | الوظيفة | اسم المشروع | اسم الملف (اختياري)",
@@ -197,7 +197,7 @@ const TRANSLATIONS = {
     btn_load_bulk_sample: "تعبئة بيانات تجريبية",
     lbl_bulk_paste: "الصق البيانات مباشرة من إكسل (Ctrl+C ثم Ctrl+V) أو CSV",
     ph_bulk_paste:
-      "الصق الخلايا المنسوخة من إكسل أو أسطر CSV هنا...\nصفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمبرمج\tSafvan",
+      "الصق الخلايا المنسوخة من إكسل أو أسطر CSV هنا...\nصفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمشروع الانتخابات\tSafvan",
     bulk_paste_hint:
       "يتم تحميل الصفوف تلقائياً في الجدول أدناه عند اللصق، ويتم تجاهل صف العناوين تلقائياً.",
     btn_add_row: "+ إضافة صف",
@@ -850,7 +850,7 @@ document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
     "\uFEFF" +
     [
       "Name,Company,Position,Project Name,Filename",
-      '"صفوان سي كي","تكنولوجيا الرؤية ش م م","مبرمج","مبرمج","Safvan"',
+      '"صفوان سي كي","تكنولوجيا الرؤية ش م م","مبرمج","مشروع الانتخابات","Safvan"',
       '"علي بن سالم","تكنولوجيا الرؤية ش م م","مهندس برمجيات","نظام الحضور","Ali"',
     ].join("\r\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -860,7 +860,7 @@ document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
 document.getElementById("btnLoadBulkSample").addEventListener("click", () => {
   const sampleTsv = [
     "Name\tCompany\tPosition\tProject Name\tFilename",
-    "صفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمبرمج\tSafvan",
+    "صفوان سي كي\tتكنولوجيا الرؤية ش م م\tمبرمج\tمشروع الانتخابات\tSafvan",
     "علي بن سالم الحارثي\tتكنولوجيا الرؤية ش م م\tمحلل نظم\tمنصة الخدمات\tAli",
     "سارة بنت محمد\tتكنولوجيا الرؤية ش م م\tمصممة واجهات\tمنصة الخدمات\tSara",
   ].join("\n");
@@ -897,7 +897,7 @@ document.getElementById("btnLoadSample").addEventListener("click", () => {
   document.getElementById("name").value = "صفوان سي كي";
   document.getElementById("company").value = "تكنولوجيا الرؤية ش م م";
   document.getElementById("position").value = "مبرمج";
-  document.getElementById("projectName").value = "مبرمج";
+  document.getElementById("projectName").value = "مشروع الانتخابات";
   document.getElementById("filenameName").value = "Safvan";
   yearEl.value = "2026";
   monthEl.value = "10";
@@ -940,7 +940,7 @@ document.querySelectorAll('#weekendChecks input[type="checkbox"]').forEach((cb) 
   document.getElementById("name").value = "صفوان سي كي";
   document.getElementById("company").value = "تكنولوجيا الرؤية ش م م";
   document.getElementById("position").value = "مبرمج";
-  document.getElementById("projectName").value = "مبرمج";
+  document.getElementById("projectName").value = "مشروع الانتخابات";
   document.getElementById("filenameName").value = "Safvan";
 
   const now = new Date();

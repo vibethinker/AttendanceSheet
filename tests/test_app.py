@@ -60,6 +60,7 @@ def test_health_and_ui_endpoints() -> None:
     assert "Attendance Sheet PDF Generator" in ui.text
     assert 'value="صفوان سي كي"' in ui.text
     assert 'value="تكنولوجيا الرؤية ش م م"' in ui.text
+    assert 'value="مشروع الانتخابات"' in ui.text
     assert "Multiple Employees" in ui.text
     assert "Multiple Employees (Bulk)" not in ui.text
     assert 'id="btnLangToggle"' in ui.text
