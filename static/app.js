@@ -95,7 +95,7 @@ const TRANSLATIONS = {
     lbl_position: "Position (الوظيفة) *",
     lbl_project: "Project Name (اسم المشروع) *",
     lbl_filename:
-      "Download Filename Name (optional, e.g. Safvan → Attendance Safvan 2026 October.pdf)",
+      "Download Filename (optional, e.g. Safvan → Attendance Safvan 2026 October.pdf)",
     ph_name: "e.g. صفوان سي كي",
     ph_company: "e.g. تكنولوجيا الرؤية ش م م",
     ph_position: "e.g. مبرمج",
