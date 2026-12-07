@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Sheet PDF Generator</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-bar">
+      <div>
+        <h1 data-i18n="app_title">Attendance Sheet PDF Generator</h1>
+        <p class="subtitle" data-i18n="app_subtitle">Generate A4 Arabic RTL attendance forms (استمارة حضور وانصراف) with automatic working-day detection.</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btnLangToggle" class="btn btn-lang" aria-label="Switch language">
+          <span class="lang-icon" aria-hidden="true">🌐</span>
+          <span id="langToggleText">العربية</span>
+        </button>
+        <button type="button" id="btnLoadSample" class="btn btn-secondary" data-i18n="btn_load_sample">Load Sample (Oct 2026)</button>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <section class="card form-card">
+        <form id="attendanceForm" autocomplete="off" novalidate>
+          <div class="section-heading">
+            <h2 data-i18n="sec_details">Employee &amp; Project Details</h2>
+            <span class="hint" data-i18n="hint_lang_support">Supports Arabic or English text</span>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="Generation Mode">
+            <button type="button" id="tabSingle" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelSingle" data-i18n="tab_single">
+              Single Employee
+            </button>
+            <button type="button" id="tabBulk" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelBulk">
+              <span data-i18n="tab_multiple">Multiple Employees</span>
+              <span id="bulkCountBadge" class="tab-badge">0</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: Single Employee (prefilled with Safvan's reference values) -->
+          <div id="panelSingle" class="tab-panel" role="tabpanel" aria-labelledby="tabSingle">
+            <div class="fields-grid">
+              <div class="field">
+                <label for="name" data-i18n="lbl_name">Name (الاسم) *</label>
+                <input id="name" name="name" type="text" dir="auto" required value="صفوان سي كي" data-i18n-placeholder="ph_name" placeholder="e.g. صفوان سي كي">
+              </div>
+
+              <div class="field">
+                <label for="company" data-i18n="lbl_company">Company (الشركة) *</label>
+                <input id="company" name="company" type="text" dir="auto" required value="تكنولوجيا الرؤية ش م م" data-i18n-placeholder="ph_company" placeholder="e.g. تكنولوجيا الرؤية ش م م">
+              </div>
+
+              <div class="field">
+                <label for="position" data-i18n="lbl_position">Position (الوظيفة) *</label>
+                <input id="position" name="position" type="text" dir="auto" required value="مبرمج" data-i18n-placeholder="ph_position" placeholder="e.g. مبرمج">
+              </div>
+
+              <div class="field">
+                <label for="projectName" data-i18n="lbl_project">Project Name (اسم المشروع) *</label>
+                <input id="projectName" name="project_name" type="text" dir="auto" required value="مبرمج" data-i18n-placeholder="ph_project" placeholder="e.g. مبرمج">
+              </div>
+
+              <div class="field field-full">
+                <label for="filenameName" data-i18n="lbl_filename">Download Filename Name (optional, e.g. Safvan → Attendance Safvan 2026 October.pdf)</label>
+                <input id="filenameName" name="filename_name" type="text" value="Safvan" data-i18n-placeholder="ph_filename" placeholder="Optional English/short name for downloaded PDF filename">
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Multiple Employees (Excel/CSV Paste & Grid) -->
+          <div id="panelBulk" class="tab-panel" role="tabpanel" aria-labelledby="tabBulk" hidden>
+            <div class="bulk-format-bar">
+              <div>
+                <strong data-i18n="bulk_format_title">Excel / CSV Format:</strong>
+                <code data-i18n="bulk_format_cols">Name | Company | Position | Project Name | Filename (optional)</code>
+              </div>
+              <div class="bulk-tool-btns">
+                <button type="button" id="btnDownloadTemplate" class="btn btn-sm btn-outline" data-i18n="btn_csv_template">CSV Template</button>
+                <label class="btn btn-sm btn-outline file-btn">
+                  <span data-i18n="btn_import_csv">Import CSV/TSV</span>
+                  <input id="bulkFileInput" type="file" accept=".csv,.tsv,.txt" hidden>
+                </label>
+                <button type="button" id="btnLoadBulkSample" class="btn btn-sm btn-secondary" data-i18n="btn_load_bulk_sample">Load Sample Rows</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bulkPasteArea" data-i18n="lbl_bulk_paste">Paste directly from Excel (Ctrl+C → Ctrl+V) or CSV</label>
+              <textarea
+                id="bulkPasteArea"
+                rows="4"
+                dir="auto"
+                data-i18n-placeholder="ph_bulk_paste"
+                placeholder="Paste cells copied from Excel (tab-separated) or CSV lines here...&#10;صفوان سي كي&#9;تكنولوجيا الرؤية ش م م&#9;مبرمج&#9;مبرمج&#9;Safvan"
+              ></textarea>
+              <div class="bulk-paste-actions">
+                <span class="muted" data-i18n="bulk_paste_hint">Pasting automatically loads rows into the table below. Header row is skipped if present.</span>
+                <div class="bulk-inline-btns">
+                  <button type="button" id="btnAddEmptyRow" class="btn btn-sm btn-outline" data-i18n="btn_add_row">+ Add Row</button>
+                  <button type="button" id="btnClearBulk" class="btn btn-sm btn-outline" data-i18n="btn_clear">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-i18n="th_name">Name *</th>
+                    <th data-i18n="th_company">Company *</th>
+                    <th data-i18n="th_position">Position *</th>
+                    <th data-i18n="th_project">Project Name *</th>
+                    <th data-i18n="th_filename">Filename</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="bulkTableBody">
+                  <tr>
+                    <td colspan="7" class="empty-cell" data-i18n="bulk_empty">Paste Excel rows above, import a CSV/TSV file, or click "+ Add Row".</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <div class="section-heading">
+            <h2 data-i18n="sec_month_year">Month &amp; Year</h2>
+            <span class="hint" data-i18n="hint_shared">Shared for Single &amp; Multiple Employees</span>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field">
+              <label for="year" data-i18n="lbl_year">Year *</label>
+              <input id="year" name="year" type="number" min="1900" max="2100" required>
+            </div>
+
+            <div class="field">
+              <label for="month" data-i18n="lbl_month">Month *</label>
+              <select id="month" name="month" required>
+                <option value="1">January (01)</option>
+                <option value="2">February (02)</option>
+                <option value="3">March (03)</option>
+                <option value="4">April (04)</option>
+                <option value="5">May (05)</option>
+                <option value="6">June (06)</option>
+                <option value="7">July (07)</option>
+                <option value="8">August (08)</option>
+                <option value="9">September (09)</option>
+                <option value="10">October (10)</option>
+                <option value="11">November (11)</option>
+                <option value="12">December (12)</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <div class="section-heading">
+            <h2 data-i18n="sec_holidays">Additional Holidays (Merged Row Label)</h2>
+            <span class="hint" data-i18n="hint_holidays">Row stays in sheet; In / Out / Notes merge with your text</span>
+          </div>
+
+          <div class="holiday-builder">
+            <input id="holidayDate" type="date" aria-label="Holiday Date">
+            <input id="holidayLabel" type="text" dir="auto" data-i18n-placeholder="ph_holiday_label" placeholder="Holiday text (e.g. إجازة رسمية or National Day)">
+            <button type="button" id="btnAddHoliday" class="btn btn-outline" data-i18n="btn_add_holiday">+ Add Holiday</button>
+          </div>
+          <ul id="holidayList" class="chip-list" aria-live="polite"></ul>
+
+          <details class="advanced-box">
+            <summary data-i18n="sec_advanced">Advanced Options (Signatory &amp; Workweek)</summary>
+            <div class="advanced-content">
+              <div class="fields-grid">
+                <div class="field">
+                  <label for="signatoryName" data-i18n="lbl_signatory_name">Signatory Name</label>
+                  <input id="signatoryName" name="signatory_name" type="text" dir="auto" value="أحمد بن عبدالله بن خميس المعمري">
+                </div>
+                <div class="field">
+                  <label for="signatoryTitle" data-i18n="lbl_signatory_title">Signatory Title</label>
+                  <input id="signatoryTitle" name="signatory_title" type="text" dir="auto" value="مدير دائرة النظم والخدمات الإلكترونية بالندب">
+                </div>
+              </div>
+
+              <div class="field">
+                <label data-i18n="lbl_weekends">Weekend Days (automatically excluded from rows)</label>
+                <div class="weekday-checks" id="weekendChecks">
+                  <label><input type="checkbox" value="6"> <span data-i18n="wd_sun">Sun</span></label>
+                  <label><input type="checkbox" value="0"> <span data-i18n="wd_mon">Mon</span></label>
+                  <label><input type="checkbox" value="1"> <span data-i18n="wd_tue">Tue</span></label>
+                  <label><input type="checkbox" value="2"> <span data-i18n="wd_wed">Wed</span></label>
+                  <label><input type="checkbox" value="3"> <span data-i18n="wd_thu">Thu</span></label>
+                  <label><input type="checkbox" value="4" checked> <span data-i18n="wd_fri">Fri</span></label>
+                  <label><input type="checkbox" value="5" checked> <span data-i18n="wd_sat">Sat</span></label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="excludedDates" data-i18n="lbl_excluded">Completely Excluded Dates (optional, comma-separated YYYY-MM-DD)</label>
+                <input id="excludedDates" type="text" dir="ltr" placeholder="e.g. 2026-10-15, 2026-10-18">
+              </div>
+            </div>
+          </details>
+
+          <div id="statusMessage" class="status-banner" role="alert" hidden></div>
+
+          <div id="singleActions" class="actions-row">
+            <button type="button" id="btnPreviewPdf" class="btn btn-outline" data-i18n="btn_preview_pdf">Preview PDF</button>
+            <button type="submit" id="btnDownloadPdf" class="btn btn-primary" data-i18n="btn_download_pdf">Download PDF</button>
+          </div>
+
+          <div id="bulkActions" class="actions-row" hidden>
+            <button type="button" id="btnBulkPdf" class="btn btn-outline" data-i18n="btn_bulk_pdf">Download Combined PDF</button>
+            <button type="button" id="btnBulkZip" class="btn btn-primary" data-i18n="btn_bulk_zip">Download ZIP (All PDFs)</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card preview-card">
+        <div class="preview-header">
+          <div>
+            <h2 data-i18n="sec_preview">Working Days Preview</h2>
+            <p id="previewSubtitle" class="subtitle" data-i18n="preview_loading">Loading schedule...</p>
+          </div>
+          <span id="daysBadge" class="badge">0 days</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="th_day">Day (اليوم)</th>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_row_mode">Row Mode</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody">
+              <tr>
+                <td colspan="4" class="empty-cell" data-i18n="preview_empty">Select year and month to preview days.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
